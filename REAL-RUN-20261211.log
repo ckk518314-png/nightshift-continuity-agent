@@ -1,0 +1,21 @@
+uploaded 6 files to Archil disk nightshift-continuity
+--- audit in fresh microVM #1 ---
+vm-boot-id: 28e154f6-013f-4574-8f0c-031b6a1744d7
+# NightShift continuity audit
+
+- Episodes scanned: 3
+- Errors: 3  Warnings: 6
+- Publish-readiness score: **25/100**
+
+--- second fresh microVM: read-back + re-audit ---
+vm-boot-id: e4c7f939-791d-40e0-8a14-80e036885567
+--- report written by previous VM ---
+(score 25/100, same report)
+--- re-audit in this VM ---
+(score 25/100, same report)
+
+--- report read back via object API (no VM) ---
+(score 25/100, same report)
+
+EXIT:0
+Run: 2026-12-11, ARCHIL_REGION=aws-us-east-1, python3 -m nightshift_agent archil sample_data

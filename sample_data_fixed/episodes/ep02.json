@@ -1,0 +1,4 @@
+{"ep": 2, "title": "River at Night", "cover": "assets/ep02-cover.txt", "warning_seconds": 3,
+ "assets": ["assets/ep02-cover.txt", "assets/ep02-voice.txt"],
+ "subtitles": [{"start": 0, "end": 3.0}, {"start": 3.0, "end": 6.0}, {"start": 6.0, "end": 9.0}],
+ "platforms": {"youtube": "published", "douyin": "published", "xiaohongshu": "scheduled", "bilibili": "published"}}
