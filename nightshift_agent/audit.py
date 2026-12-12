@@ -11,6 +11,7 @@ structure is recorded as an audit error instead of crashing the run
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
 REQUIRED_PLATFORMS = ["youtube", "douyin", "xiaohongshu", "bilibili"]
@@ -18,17 +19,24 @@ WARNING_SECONDS = 3  # house rule: warning card is exactly 3s
 
 
 def _is_number(v) -> bool:
-    return isinstance(v, (int, float)) and not isinstance(v, bool)
+    return (isinstance(v, (int, float)) and not isinstance(v, bool)
+            and (not isinstance(v, float) or math.isfinite(v)))
 
 
 def _safe_relpath(root: Path, value) -> Path | None:
-    """Resolve a manifest path, rejecting absolute paths and .. escapes."""
+    """Resolve manifest paths, rejecting absolute, traversal, and symlink escapes."""
     if not isinstance(value, str) or not value:
         return None
     p = Path(value)
     if p.is_absolute() or ".." in p.parts:
         return None
-    return root / p
+    try:
+        root = root.resolve()
+        resolved = (root / p).resolve()
+        resolved.relative_to(root)
+    except (OSError, RuntimeError, ValueError):
+        return None
+    return resolved
 
 
 def audit(root: Path) -> dict:
@@ -50,8 +58,12 @@ def audit(root: Path) -> dict:
         err(None, "no episode manifests found under episodes/")
 
     for f in files:
+        manifest_path = _safe_relpath(root, f.relative_to(root).as_posix())
+        if manifest_path is None:
+            err(None, f"{f.name}: manifest path escapes production folder")
+            continue
         try:
-            ep = json.loads(f.read_text(encoding="utf-8"))
+            ep = json.loads(manifest_path.read_text(encoding="utf-8"))
         except Exception as e:  # noqa: BLE001
             err(None, f"{f.name}: unreadable JSON ({e})")
             continue

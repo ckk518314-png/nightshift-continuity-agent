@@ -68,9 +68,10 @@ def _collect_uploads(root: Path) -> list[tuple[str, Path]]:
             continue
         if not path.is_file():
             continue
-        name = path.name.lower()
+        path_parts = tuple(part.lower() for part in rel.parts)
         if (any(part.startswith(".") for part in rel.parts)
-                or any(hint in name for hint in SECRET_NAME_HINTS)
+                or any(hint in part for part in path_parts
+                       for hint in SECRET_NAME_HINTS)
                 or path.suffix.lower() not in ALLOWED_SUFFIXES
                 or path.stat().st_size > MAX_FILE_BYTES):
             refused.append(str(rel))

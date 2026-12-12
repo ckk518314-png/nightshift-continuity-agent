@@ -14,7 +14,7 @@ evidence for two separate microVMs).
       `ARCHIL_REGION=aws-us-east-1`, `pip install archil` done
 - [ ] One full dry run of both commands below; check credit balance before/after
 - [ ] Terminal 1080p, large font, dark theme; key/Console tabs closed
-- [ ] Repo pushed public (needs kle go-ahead) — end card shows the real URL
+- [x] Repo is public: https://github.com/ckk518314-png/nightshift-continuity-agent
 - [ ] Reset state between takes: re-running command 1 re-uploads the messy
       folder and sync-deletes the fixed state, so takes are repeatable
 
@@ -53,12 +53,7 @@ A labelled mock beats a staged "real" run with the judges.
 
 ## Appendix: X post draft (kle posts himself from @suncoke2026)
 
-> I ship a short-drama series alone, so I built an agent that audits the
-> production folder on a persistent @archildata disk, in disposable
-> serverless microVMs. 25/100 → 100/100.
-> Repo: <PUBLIC_REPO_URL> Demo: <YOUTUBE_URL>
-> #ArchilHolidayHack
+> I ship a short-drama series alone, so I built an agent that audits a persistent @archildata disk in disposable serverless microVMs. 25/100 → 100/100. Repo: https://github.com/ckk518314-png/nightshift-continuity-agent Demo: https://youtu.be/XO3S1JMn8PU #ArchilHolidayHack
 
 Deadline: X post live by 2026-12-14 23:59 PT = 2026-12-15 15:59 CST.
-Placeholders must be replaced with the real public repo + YouTube URLs;
-nothing is posted until kle posts it.
+The URLs are filled in; nothing is posted until kle posts it.

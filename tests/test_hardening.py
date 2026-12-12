@@ -28,7 +28,7 @@ class AuditRobustnessTest(unittest.TestCase):
             "b.json": {"ep": [2], "assets": "x", "subtitles": [{"start": 1}],
                        "platforms": []},                          # wrong types
             "c.json": {"ep": True},                               # bool is not ep 1
-            "d.json": {"ep": 1, "assets": ["../secret.txt"],
+            "d.json": {"ep": 1, "assets": ["../secret.txt", "\x00bad"],
                        "cover": "/etc/passwd",
                        "subtitles": [{"start": 5, "end": 2}]},    # escapes + bad interval
         })
@@ -49,6 +49,35 @@ class AuditRobustnessTest(unittest.TestCase):
         r = audit(Path(__file__).parent.parent / "sample_data_fixed")
         self.assertEqual((r["errors"], r["warnings"], r["readiness_score"]),
                          (0, 0, 100))
+
+    def test_non_finite_subtitle_times_are_rejected(self):
+        root = make_root({"ep01.json": {
+            "ep": 1,
+            "subtitles": [{"start": float("nan"), "end": float("inf")}],
+        }})
+        r = audit(root)
+        self.assertIn("subtitle entry missing numeric start/end",
+                      " ".join(i["msg"] for i in r["issues"]))
+
+    def test_manifest_symlink_cannot_read_outside_production_folder(self):
+        root = make_root({})
+        outside = Path(tempfile.mkdtemp()) / "outside.json"
+        outside.write_text(json.dumps({"ep": 1}))
+        (root / "episodes" / "linked.json").symlink_to(outside)
+        r = audit(root)
+        self.assertEqual(r["episodes"], 0)
+        self.assertIn("manifest path escapes production folder",
+                      " ".join(i["msg"] for i in r["issues"]))
+
+    def test_asset_symlink_cannot_escape_production_folder(self):
+        root = make_root({"ep01.json": {"ep": 1, "assets": ["assets/outside.txt"]}})
+        (root / "assets").mkdir()
+        outside = Path(tempfile.mkdtemp()) / "outside.txt"
+        outside.write_text("outside production data")
+        (root / "assets" / "outside.txt").symlink_to(outside)
+        r = audit(root)
+        self.assertIn("asset path escapes production folder",
+                      " ".join(i["msg"] for i in r["issues"]))
 
 
 class FakeDisk:
@@ -94,6 +123,14 @@ class UploadSafetyTest(unittest.TestCase):
     def test_secret_and_hidden_files_refuse_upload(self):
         root = make_root({"ep01.json": {"ep": 1}})
         (root / ".env").write_text("ARCHIL_API_KEY=x")
+        with self.assertRaises(SystemExit):
+            upload_tree(FakeDisk(), root)
+
+    def test_secret_like_directory_refuses_upload(self):
+        root = make_root({"ep01.json": {"ep": 1}})
+        secret_dir = root / "secrets"
+        secret_dir.mkdir()
+        (secret_dir / "api.json").write_text('{"token": "not-a-real-token"}')
         with self.assertRaises(SystemExit):
             upload_tree(FakeDisk(), root)
 
